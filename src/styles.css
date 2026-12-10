@@ -1,6 +1,6 @@
 :root {
   --fondo: #eef1f4; --tarjeta: #fff; --texto: #14213d; --suave: #5b6679;
-  --linea: #d5dbe3; --acento: #0f766e; --error: #b42318; --ok: #0b6b3a;
+  --linea: #d5dbe3; --acento: #0f8a7e; --error: #b42318; --ok: #0b6b3a;
   --aviso-fondo: #fff4d6; --aviso-borde: #e5b800;
   --verde-fondo: #d9f0e3; --verde: #0b6b3a;
   --ambar-fondo: #fff0c7; --ambar: #8a5a00;
@@ -22,7 +22,7 @@
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 'Inter', system-ui, sans-serif; }
 .tarjeta { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 10px; margin: 24px auto; padding: 24px; max-width: 720px; }
 .tarjeta.angosta { max-width: 400px; margin-top: 12vh; }
 .tarjeta.ancha { max-width: none; width: auto; margin: 12px 16px; }
@@ -109,3 +109,14 @@ details li { margin: 0.3rem 0; }
 
 .tarjeta-mini { border: 1px solid var(--borde, #dde3ea); border-radius: 8px; padding: 10px 12px; background: #fff; }
 .tarjeta-mini b { font-size: 22px; }
+
+/* Identidad SysCAR: logo de los tres nodos, Sora para la marca e Inter para los textos */
+h1 { font-family: 'Sora', 'Inter', system-ui, sans-serif; letter-spacing: -0.01em; }
+.sys { color: #0f9488; }
+@media (prefers-color-scheme: dark) { .sys { color: #14B8A6; } }
+.logo-syscar { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.logo-syscar img { border-radius: 12px; flex: none; }
+.logo-syscar h1 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1; }
+.logo-syscar small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--suave); }
+.logo-barra { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
+.logo-barra img { border-radius: 7px; }

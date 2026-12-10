@@ -113,7 +113,12 @@ export default function Panel({ session }: { session: Session }) {
   return (
     <main className="tarjeta ancha">
       <header className="barra">
-        <h1>SysCAR</h1>
+        <h1 className="logo-barra">
+          <img src="/iconos/syscar-192.png" alt="" width={30} height={30} />
+          <span>
+            <span className="sys">Sys</span>CAR
+          </span>
+        </h1>
         {esHolding && <span className="badge vigente">Superadministrador del holding</span>}
         <span className="suave">{session.user.email}</span>
         <button className="secundario" onClick={() => supabase.auth.signOut()}>Salir</button>

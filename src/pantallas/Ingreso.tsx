@@ -18,7 +18,15 @@ export default function Ingreso({ aviso }: { aviso: string | null }) {
 
   return (
     <main className="tarjeta angosta">
-      <h1>SysCAR</h1>
+      <div className="logo-syscar">
+        <img src="/iconos/syscar-192.png" alt="" width={56} height={56} />
+        <div>
+          <h1>
+            <span className="sys">Sys</span>CAR
+          </h1>
+          <small>Soluciones Prácticas</small>
+        </div>
+      </div>
       <p className="suave">Gestión contable e impositiva</p>
       {aviso && <p className="aviso" role="alert">{aviso}</p>}
       <form onSubmit={entrar}>
