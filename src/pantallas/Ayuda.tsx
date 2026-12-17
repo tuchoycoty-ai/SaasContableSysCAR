@@ -303,6 +303,12 @@ const SECCIONES: Seccion[] = [
     pasos: ['En «Crear estudio» escribí el nombre y el CUIT (opcional) y tocá «Crear estudio». Se crean los roles Administrador, Contador y Asistente.', 'Invitá al primer administrador desde Usuarios.', 'Un estudio se puede suspender y reactivar: mientras está suspendido, nadie de ese estudio puede ingresar ni se ejecutan sus tareas.'],
     notas: ['El holding administra estudios, pero no lee los datos fiscales de los clientes.'],
   },
+  {
+    id: 'demos', titulo: 'Demos para clientes interesados', quien: 'Solo el holding',
+    resumen: 'Un link por interesado para que pruebe el sistema completo con datos de ejemplo.',
+    pasos: ['En Holding, bajá hasta «Demos para clientes interesados», escribí el nombre del interesado y los días de validez (1 a 30) y tocá «Generar link de demo». El link queda copiado.', 'Enviáselo por WhatsApp o mail. Al abrirlo, entra directo a su estudio de prueba con el menú completo y clientes, comprobantes, pagos, VEP y agenda de ejemplo.', 'En la lista ves si lo abrió y cuántas veces. «Revocar» desactiva el link; «Eliminar» borra la demo y sus datos.'],
+    notas: ['Los datos son inventados y nada de la demo toca estudios reales.', 'En la demo no se pueden invitar usuarios ni cargar certificados de ARCA, y hay topes de cantidad.', 'Las demos vencidas se borran solas unos días después.', 'Si abrís un link desde tu navegador normal se cierra tu sesión de holding: usá una ventana privada.'],
+  },
 ]
 
 const ESTADOS: [string, string][] = [

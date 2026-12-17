@@ -4,6 +4,8 @@ export type Estudio = {
   cuit: string | null
   estado: 'activo' | 'suspendido'
   creado_en: string
+  es_demo?: boolean
+  demo_vence?: string | null
 }
 
 export type Rol = { id: string; tenant_id: string; nombre: string; es_admin: boolean }

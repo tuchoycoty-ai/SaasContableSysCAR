@@ -10,7 +10,8 @@ type Props = {
 }
 
 // Solo el holding ve esta pantalla (y la base tambien lo exige).
-export default function Estudios({ estudios, onCambio, onCreado }: Props) {
+export default function Estudios({ estudios: todos, onCambio, onCreado }: Props) {
+  const estudios = todos.filter((s) => !s.es_demo)
   const [nombre, setNombre] = useState('')
   const [cuit, setCuit] = useState('')
   const [error, setError] = useState<string | null>(null)

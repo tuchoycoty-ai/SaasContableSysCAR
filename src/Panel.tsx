@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { fechaCorta } from './lib/utiles'
+import Demos from './pantallas/Demos'
 import type { Estudio } from './lib/types'
 import Clientes from './pantallas/Clientes'
 import Usuarios from './pantallas/Usuarios'
@@ -39,7 +41,7 @@ export default function Panel({ session }: { session: Session }) {
   const cargarEstudios = useCallback(async (seleccionar?: string) => {
     const { data, error } = await supabase
       .from('tenants')
-      .select('id, nombre, cuit, estado, creado_en')
+      .select('id, nombre, cuit, estado, creado_en, es_demo, demo_vence')
       .order('nombre')
     if (error) {
       setError('No se pudieron cargar los estudios.')
@@ -108,6 +110,12 @@ export default function Panel({ session }: { session: Session }) {
   if (estudio && soyMiembro || esHolding) solapas.push({ id: 'vencimientos', nombre: 'Vencimientos' })
   if (esHolding) solapas.push({ id: 'estudios', nombre: 'Holding' })
   if (solapas.length > 0) solapas.push({ id: 'ayuda', nombre: 'Ayuda' })
+  // Una demo vencida cierra la sesión (el link ya no sirve).
+  useEffect(() => {
+    if (estudio?.es_demo && estudio.demo_vence && new Date(estudio.demo_vence).getTime() <= Date.now()) {
+      supabase.auth.signOut()
+    }
+  }, [estudio])
   const actual: Vista | null = solapas.some((s) => s.id === vista) ? vista : (solapas[0]?.id ?? null)
 
   return (
@@ -138,6 +146,13 @@ export default function Panel({ session }: { session: Session }) {
             ))}
           </select>
         </label>
+      )}
+
+      {estudio?.es_demo && (
+        <p className="aviso banner-demo">
+          Estás en una <strong>demostración</strong> con datos de ejemplo inventados
+          {estudio.demo_vence ? <> · disponible hasta el {fechaCorta(estudio.demo_vence)}</> : null}. Probá todo lo que quieras: nada de esto es real.
+        </p>
       )}
 
       {estudio?.estado === 'suspendido' && (
@@ -190,6 +205,7 @@ export default function Panel({ session }: { session: Session }) {
           }}
         />
       )}
+      {actual === 'estudios' && <Demos onCambio={() => cargarEstudios()} />}
     </main>
   )
 }

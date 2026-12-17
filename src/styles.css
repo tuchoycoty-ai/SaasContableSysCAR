@@ -120,3 +120,5 @@ h1 { font-family: 'Sora', 'Inter', system-ui, sans-serif; letter-spacing: -0.01e
 .logo-syscar small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--suave); }
 .logo-barra { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
 .logo-barra img { border-radius: 7px; }
+
+.banner-demo { background: #fff4e0; border-color: #ffb020; }
