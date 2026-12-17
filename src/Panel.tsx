@@ -87,7 +87,7 @@ export default function Panel({ session }: { session: Session }) {
   const gestiona = esAdmin || esHolding
 
   const solapas: { id: Vista; nombre: string }[] = []
-  if (estudio && soyMiembro) {
+  if (estudio && (soyMiembro || esHolding)) {
     solapas.push({ id: 'tablero', nombre: 'Tablero' })
     solapas.push({ id: 'clientes', nombre: 'Clientes' })
     solapas.push({ id: 'importar', nombre: 'Importar' })
@@ -107,7 +107,7 @@ export default function Panel({ session }: { session: Session }) {
     solapas.push({ id: 'certificados', nombre: 'Certificados ARCA' })
     solapas.push({ id: 'auditoria', nombre: 'Auditoría' })
   }
-  if (estudio && soyMiembro || esHolding) solapas.push({ id: 'vencimientos', nombre: 'Vencimientos' })
+  if (estudio && (soyMiembro || esHolding) || esHolding) solapas.push({ id: 'vencimientos', nombre: 'Vencimientos' })
   if (esHolding) solapas.push({ id: 'estudios', nombre: 'Holding' })
   if (solapas.length > 0) solapas.push({ id: 'ayuda', nombre: 'Ayuda' })
   // Una demo vencida cierra la sesión (el link ya no sirve).
@@ -146,6 +146,13 @@ export default function Panel({ session }: { session: Session }) {
             ))}
           </select>
         </label>
+      )}
+
+      {estudio && esHolding && !soyMiembro && !estudio.es_demo && (
+        <p className="aviso">
+          Estás viendo este estudio como superadministrador del holding. El menú es el completo, pero los datos fiscales de sus clientes
+          no se muestran porque no sos miembro del estudio. Si querés ver sus datos, agregate como usuario desde «Usuarios».
+        </p>
       )}
 
       {estudio?.es_demo && (
