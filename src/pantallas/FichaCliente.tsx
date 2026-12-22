@@ -29,6 +29,12 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
   const [categoria, setCategoria] = useState(cliente.categoria_monotributo ?? '')
   const [notas, setNotas] = useState(cliente.notas ?? '')
   const [activo, setActivo] = useState(cliente.activo)
+  const [domicilio, setDomicilio] = useState(cliente.domicilio ?? '')
+  const [localidad, setLocalidad] = useState(cliente.localidad ?? '')
+  const [provincia, setProvincia] = useState(cliente.provincia ?? '')
+  const [cp, setCp] = useState(cliente.codigo_postal ?? '')
+  const [actCod, setActCod] = useState(cliente.actividad_codigo ?? '')
+  const [actividad, setActividad] = useState(cliente.actividad_principal ?? '')
   const [mensaje, setMensaje] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -49,6 +55,12 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
         categoria_monotributo: regimen === 'monotributo' && categoria ? categoria : null,
         notas: notas.trim() || null,
         activo,
+        domicilio: domicilio.trim() || null,
+        localidad: localidad.trim() || null,
+        provincia: provincia.trim() || null,
+        codigo_postal: cp.trim() || null,
+        actividad_codigo: actCod.replace(/\D/g, '') || null,
+        actividad_principal: actividad.trim() || null,
       })
       .eq('id', cliente.id)
       .select('id')
@@ -140,6 +152,30 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
         <label className="casilla">
           <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} disabled={!puedeEditar} />
           <span>Cliente activo</span>
+        </label>
+        <label>
+          Domicilio
+          <input value={domicilio} onChange={(e) => setDomicilio(e.target.value)} disabled={!puedeEditar} maxLength={200} />
+        </label>
+        <label>
+          Localidad
+          <input value={localidad} onChange={(e) => setLocalidad(e.target.value)} disabled={!puedeEditar} maxLength={100} />
+        </label>
+        <label>
+          Provincia
+          <input value={provincia} onChange={(e) => setProvincia(e.target.value)} disabled={!puedeEditar} maxLength={60} />
+        </label>
+        <label>
+          Código postal
+          <input value={cp} onChange={(e) => setCp(e.target.value)} disabled={!puedeEditar} maxLength={10} />
+        </label>
+        <label>
+          Código de actividad
+          <input value={actCod} onChange={(e) => setActCod(e.target.value)} disabled={!puedeEditar} inputMode="numeric" maxLength={8} />
+        </label>
+        <label>
+          Actividad principal
+          <input value={actividad} onChange={(e) => setActividad(e.target.value)} disabled={!puedeEditar} maxLength={200} />
         </label>
         <label className="ancho-total">
           Notas

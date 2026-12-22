@@ -27,6 +27,12 @@ export type Cliente = {
   categoria_monotributo: string | null
   activo: boolean
   notas: string | null
+  domicilio: string | null
+  localidad: string | null
+  provincia: string | null
+  codigo_postal: string | null
+  actividad_codigo: string | null
+  actividad_principal: string | null
 }
 
 export type EstadoAutorizacion = 'pendiente' | 'vigente' | 'vencida' | 'revocada'

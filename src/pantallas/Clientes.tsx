@@ -10,6 +10,7 @@ import {
 } from '../lib/types'
 import { cuitValido, ESTADO_LABEL, estadoDelCliente, formatoCuit, mensajeDb, mensajeDeFuncion, soloDigitos } from '../lib/utiles'
 import FichaCliente from './FichaCliente'
+import ImportarClientes from './ImportarClientes'
 
 type Props = { estudio: Estudio; permisos: string[] }
 
@@ -27,6 +28,12 @@ export default function Clientes({ estudio, permisos }: Props) {
   const [razon, setRazon] = useState('')
   const [regimen, setRegimen] = useState<Regimen | ''>('')
   const [categoria, setCategoria] = useState('')
+  const [domicilio, setDomicilio] = useState('')
+  const [localidad, setLocalidad] = useState('')
+  const [provincia, setProvincia] = useState('')
+  const [cp, setCp] = useState('')
+  const [actCod, setActCod] = useState('')
+  const [actividad, setActividad] = useState('')
 
   const [consultando, setConsultando] = useState(false)
   const [infoArca, setInfoArca] = useState<{ domicilio: string; advertencias: string[]; impuestos: string } | null>(null)
@@ -51,6 +58,12 @@ export default function Clientes({ estudio, permisos }: Props) {
     setRazon(p.razon_social)
     setRegimen(p.regimen ?? '')
     setCategoria(p.categoria_monotributo ?? '')
+    if (p.domicilio) {
+      setDomicilio(p.domicilio.direccion)
+      setLocalidad(p.domicilio.localidad)
+      setProvincia(p.domicilio.provincia)
+      setCp(p.domicilio.cp)
+    }
     const advertencias = [...p.advertencias]
     if (!p.regimen && advertencias.length === 0) advertencias.push('No se pudo determinar el régimen: elegilo a mano.')
     setInfoArca({
@@ -64,7 +77,7 @@ export default function Clientes({ estudio, permisos }: Props) {
     const [c, a] = await Promise.all([
       supabase
         .from('clients')
-        .select('id, tenant_id, cuit, razon_social, regimen, categoria_monotributo, activo, notas')
+        .select('id, tenant_id, cuit, razon_social, regimen, categoria_monotributo, activo, notas, domicilio, localidad, provincia, codigo_postal, actividad_codigo, actividad_principal')
         .eq('tenant_id', estudio.id)
         .order('razon_social'),
       supabase
@@ -95,6 +108,12 @@ export default function Clientes({ estudio, permisos }: Props) {
       razon_social: razon.trim(),
       regimen: regimen || null,
       categoria_monotributo: regimen === 'monotributo' && categoria ? categoria : null,
+      domicilio: domicilio.trim() || null,
+      localidad: localidad.trim() || null,
+      provincia: provincia.trim() || null,
+      codigo_postal: cp.trim() || null,
+      actividad_codigo: soloDigitos(actCod) || null,
+      actividad_principal: actividad.trim() || null,
     })
     if (error) {
       return setError(
@@ -105,6 +124,12 @@ export default function Clientes({ estudio, permisos }: Props) {
     setRazon('')
     setRegimen('')
     setCategoria('')
+    setDomicilio('')
+    setLocalidad('')
+    setProvincia('')
+    setCp('')
+    setActCod('')
+    setActividad('')
     cargar()
   }
 
@@ -136,7 +161,7 @@ export default function Clientes({ estudio, permisos }: Props) {
           <div className="tabla-scroll">
             <table>
               <thead>
-                <tr><th>CUIT</th><th>Razón social</th><th>Régimen</th><th>Autorización</th><th></th></tr>
+                <tr><th>CUIT</th><th>Razón social</th><th>Régimen</th><th>Domicilio</th><th>CP</th><th>Actividad principal</th><th>Autorización</th><th></th></tr>
               </thead>
               <tbody>
                 {visibles.map((c) => {
@@ -149,6 +174,9 @@ export default function Clientes({ estudio, permisos }: Props) {
                         {c.regimen ? REGIMEN_LABEL[c.regimen] : '—'}
                         {c.categoria_monotributo ? ` · cat. ${c.categoria_monotributo}` : ''}
                       </td>
+                      <td>{[c.domicilio, c.localidad].filter(Boolean).join(', ') || '—'}</td>
+                      <td className="nowrap">{c.codigo_postal ?? '—'}</td>
+                      <td>{c.actividad_principal ? `${c.actividad_codigo ? c.actividad_codigo + ' · ' : ''}${c.actividad_principal}` : '—'}</td>
                       <td><span className={`badge ${estado}`}>{ESTADO_LABEL[estado]}</span></td>
                       <td><button className="secundario" onClick={() => setAbierto(c.id)}>Abrir</button></td>
                     </tr>
@@ -204,6 +232,30 @@ export default function Clientes({ estudio, permisos }: Props) {
                 ))}
               </select>
             </label>
+            <label>
+              Domicilio
+              <input value={domicilio} onChange={(e) => setDomicilio(e.target.value)} maxLength={200} />
+            </label>
+            <label>
+              Localidad
+              <input value={localidad} onChange={(e) => setLocalidad(e.target.value)} maxLength={100} />
+            </label>
+            <label>
+              Provincia
+              <input value={provincia} onChange={(e) => setProvincia(e.target.value)} maxLength={60} />
+            </label>
+            <label>
+              Código postal
+              <input value={cp} onChange={(e) => setCp(e.target.value)} maxLength={10} />
+            </label>
+            <label>
+              Código de actividad
+              <input value={actCod} onChange={(e) => setActCod(e.target.value)} inputMode="numeric" maxLength={8} placeholder="620100" />
+            </label>
+            <label>
+              Actividad principal
+              <input value={actividad} onChange={(e) => setActividad(e.target.value)} maxLength={200} />
+            </label>
             <button>Guardar cliente</button>
           </form>
           <p>
@@ -222,6 +274,7 @@ export default function Clientes({ estudio, permisos }: Props) {
           )}
         </>
       )}
+      {esAdmin && <ImportarClientes estudio={estudio} clientes={clientes} onListo={cargar} />}
       {error && <p className="error" role="alert">{error}</p>}
     </section>
   )
