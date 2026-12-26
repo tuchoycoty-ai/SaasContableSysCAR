@@ -102,7 +102,7 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
     setMensaje(null)
     const { data: u } = await supabase.auth.getUser()
     const r1 = await supabase.from('clients').update({ cur: cred.cur }).eq('id', cliente.id).select('id')
-    if (r1.error || !r1.data || r1.data.length === 0) return setError(mensajeDb(r1.error, 'No se pudo guardar el CUR.'))
+    if (r1.error || !r1.data || r1.data.length === 0) return setError(r1.error ? mensajeDb(r1.error, 'No se pudo guardar el CUR.') : 'No tenés permiso para modificar este cliente.')
     const [a, m] = hoyLocal().split('-').map(Number)
     const meses = mesesDelSemestre(a, m)
     const { error } = await supabase.from('veps_programados').insert(
