@@ -74,7 +74,12 @@ export default function Panel({ session }: { session: Session }) {
       supabase.from('memberships').select('role_id').eq('tenant_id', estudioId).eq('user_id', yo).maybeSingle(),
     ]).then(([p, m]) => {
       if (cancelado) return
-      setPermisos((p.data ?? []) as string[])
+      const permisosNuevos = (p.data ?? []) as string[]
+      setPermisos(permisosNuevos)
+      // Avisos automáticos de renovación del CUR (monotributo): también se generan solos todos los días.
+      if (permisosNuevos.includes('admin') || permisosNuevos.includes('obligaciones.gestionar')) {
+        supabase.rpc('generar_avisos_cur', { p_tenant: estudioId }).then(() => null, () => null)
+      }
       setSoyMiembro(Boolean(m.data))
     })
     return () => {

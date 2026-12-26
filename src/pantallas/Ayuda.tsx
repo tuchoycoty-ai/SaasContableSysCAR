@@ -301,7 +301,7 @@ const SECCIONES: Seccion[] = [
     id: 'monotributo_cur', titulo: 'Monotributo: CUR y VEP mensual', quien: 'Administrador y quien gestione obligaciones',
     resumen: 'El Código Único de Revista (CUR) permite generar el VEP mensual del monotributo; se renueva en cada recategorización (enero y julio).',
     pasos: ['En Clientes → Abrir el cliente, subí el PDF de la «Credencial de Pago» (F.1520). El sistema lee el CUR y el total mensual.', 'Tocá «Guardar CUR y programar VEP del semestre»: quedan los VEP mensuales en Agenda VEP hasta junio o diciembre.', 'En Agenda VEP descargá el plan y cargalo en la extensión (solapa VEP). La extensión arma cada VEP hasta «VEPs a enviar» y se detiene ahí.', 'En ARCA tocás «Seleccioná medio de pago»: eso lo hacés vos.', 'En enero y julio, después de recategorizar, subí la credencial nueva: se reemplaza el CUR y se programa el semestre siguiente.'],
-    notas: ['Si el total que muestra ARCA no coincide con el de la credencial, la extensión se detiene y no agrega el VEP.', 'El CUR también se puede cargar a mano en la ficha o en la importación masiva de clientes (columna «CUR»).'],
+    notas: ['Aviso automático: desde 15 días antes de enero y julio aparece en la Agenda un aviso «Renovar el CUR de monotributo» por cada cliente (y otro si el cliente no tiene CUR). Se resuelve solo cuando cargás el CUR nuevo. Se generan todos los días a las 8:00.', 'Si el total que muestra ARCA no coincide con el de la credencial, la extensión se detiene y no agrega el VEP.', 'El CUR también se puede cargar a mano en la ficha o en la importación masiva de clientes (columna «CUR»).'],
   },
   {
     id: 'holding', titulo: 'Holding (superadministrador)', quien: 'Solo el holding',
@@ -327,6 +327,7 @@ const ESTADOS: [string, string][] = [
 ]
 
 const PROBLEMAS: [string, string][] = [
+  ['Descargué la extensión nueva pero Chrome sigue mostrando la versión vieja', 'Chrome no se actualiza solo: lee la carpeta donde la descomprimiste. Descomprimí el zip nuevo en la misma carpeta (reemplazando los archivos), abrí chrome://extensions y tocá el ícono de «Volver a cargar» de la extensión. La versión nueva figura junto al link de descarga.'],
   ['La extensión dice «Abrí Presentación de DDJJ y Pagos…»', 'La pestaña al frente tiene que ser el servicio «Presentación de DDJJ y Pagos» (seti.afip.gob.ar) con tu sesión iniciada.'],
   ['La extensión se detiene en un VEP diciendo que ARCA no ofrece el tipo de pago', 'El texto del «Tipo de pago» de la Agenda VEP tiene que ser igual al del desplegable de ARCA. Copialo de ARCA y corregilo (anulá el VEP y programalo de nuevo). El mensaje muestra las opciones que ofrece ARCA.'],
   ['Un VEP pagado no pasa a «Pagado»', 'Confirmá el PDF del «Comprobante de Pago» en Carpetas ARCA (carpeta DDJJ y VEP) y tocá «Revisar pagos importados». Tiene que coincidir el cliente, el año y el número de anticipo (o el mes en autónomos y monotributo).'],
