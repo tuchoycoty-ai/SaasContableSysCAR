@@ -67,6 +67,7 @@ export default function ImportarClientes({ estudio, clientes, onListo }: Props) 
           codigo_postal: c.codigo_postal,
           actividad_codigo: c.actividad_codigo,
           actividad_principal: c.actividad_principal,
+          cur: c.cur,
           notas: c.notas,
         })),
       )

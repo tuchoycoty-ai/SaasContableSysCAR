@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { armarPlan, periodoTexto, urgenciaDe, type VepProgramado } from '../src/lib/vepAgenda'
+import { armarPlan, grupoParaTipoPago, mesesDelSemestre, periodoTexto, proximaRenovacionCur, sinCur, TIPO_PAGO_UNIFICADO, urgenciaDe, type VepProgramado } from '../src/lib/vepAgenda'
 
 const base: VepProgramado = { id: '1', client_id: 'c', tipo: 'ganancias_anticipo', grupo: 'Ganancias', tipo_pago: 'Ganancias Personas Fisicas - Anticipo', anio: 2026, mes: null, cuota: 6, importe: 125000, vence: '2026-11-25', estado: 'listo', nro_vep: null, pagado_en: null, notas: null }
 let n = 0
@@ -24,5 +24,22 @@ prueba('plan para la extensión: solo «listos» con importe', () => {
 prueba('texto del período', () => {
   assert.equal(periodoTexto(base), '2026 · anticipo 6')
   assert.equal(periodoTexto({ anio: 2026, mes: 3, cuota: null }), '2026-03')
+})
+prueba('monotributo con CUR: grupo, plan y faltantes', () => {
+  assert.equal(grupoParaTipoPago('monotributo', TIPO_PAGO_UNIFICADO), 'Monotributo Unificado')
+  assert.equal(grupoParaTipoPago('monotributo', 'Monotributo - Pago Ajustes'), 'Monotributo')
+  const m = { ...base, tipo: 'monotributo' as const, grupo: 'Monotributo Unificado', tipo_pago: TIPO_PAGO_UNIFICADO, cuota: null, mes: 12, importe: 75222.15 }
+  const con = armarPlan([{ ...m, cuit: '27205016797', cliente: 'C', cur: '120202239941' }])
+  assert.equal((con.items[0] as { cur?: string }).cur, '120202239941')
+  assert.deepEqual(sinCur([{ ...m, cliente: 'Sin CUR', cur: null }, { ...m, id: '9', cliente: 'Con CUR', cur: '120202239941' }]), ['Sin CUR'])
+  // un VEP común no lleva CUR aunque el cliente lo tenga
+  assert.equal('cur' in armarPlan([{ ...base, cuit: '1', cliente: 'x', cur: '120202239941' }]).items[0], false)
+})
+prueba('semestre del CUR: meses a programar y próxima renovación', () => {
+  assert.deepEqual(mesesDelSemestre(2026, 12), [{ anio: 2026, mes: 12 }])
+  assert.equal(mesesDelSemestre(2027, 1).length, 6)
+  assert.equal(mesesDelSemestre(2026, 8).length, 5)
+  assert.equal(proximaRenovacionCur('2026-12-26'), '2027-01-01')
+  assert.equal(proximaRenovacionCur('2027-03-10'), '2027-07-01')
 })
 console.log(`${n} grupos OK`)

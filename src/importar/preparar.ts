@@ -1,7 +1,7 @@
 // Prepara un archivo de ARCA para importarlo: CSV/XLSX de comprobantes o PDF de VEP / acuse de DJ.
 import { columnasPorAlicuota, detectarColumnas, encontrarEncabezado, camposDe, type TipoImportacion } from './columnas'
 import { huella, leerArchivo } from './leer'
-import { interpretarPdf, lineasDeItems, planDe, type AcuseDj, type Plan, type Vep } from './pdf'
+import { interpretarCredencial, interpretarPdf, lineasDeItems, planDe, type AcuseDj, type Credencial, type Plan, type Vep } from './pdf'
 import { validarFilas, type Resultado } from './validar'
 import { normalizar } from './valores'
 import { hoyLocal } from '../lib/utiles'
@@ -22,7 +22,7 @@ export async function prepararComprobantes(archivo: File, tipo: TipoImportacion)
   return { kind: 'comprobantes', tipo, nombre: l.nombre, hash: l.hash, resultado }
 }
 
-export async function prepararPdf(archivo: File): Promise<PdfPreparado> {
+async function lineasDePdf(archivo: File): Promise<{ lineas: string[]; hash: string }> {
   if (archivo.size > 2 * 1024 * 1024) throw new Error('El PDF es demasiado grande para ser un comprobante de ARCA.')
   const buffer = await archivo.arrayBuffer()
   const hash = await huella(buffer)
@@ -36,7 +36,20 @@ export async function prepararPdf(archivo: File): Promise<PdfPreparado> {
     const c = await (await pdf.getPage(p)).getTextContent()
     items = items.concat((c.items as { str?: string; transform?: number[] }[]).filter((i) => typeof i.str === 'string' && Array.isArray(i.transform)) as { str: string; transform: number[] }[])
   }
-  const lectura = interpretarPdf(lineasDeItems(items))
+  return { lineas: lineasDeItems(items), hash }
+}
+
+export async function prepararPdf(archivo: File): Promise<PdfPreparado> {
+  const { lineas, hash } = await lineasDePdf(archivo)
+  const lectura = interpretarPdf(lineas)
   if (!lectura.ok) throw new Error(lectura.error)
   return { kind: 'pdf', nombre: archivo.name, hash, doc: lectura.doc, plan: planDe(lectura.doc) }
+}
+
+// Credencial de Pago del monotributo (F.1520): CUIT, CUR y total mensual.
+export async function leerCredencialPdf(archivo: File): Promise<Credencial> {
+  const { lineas } = await lineasDePdf(archivo)
+  const r = interpretarCredencial(lineas)
+  if (!r.ok) throw new Error(r.error)
+  return r.doc
 }

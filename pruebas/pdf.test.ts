@@ -1,6 +1,6 @@
 // Pruebas del lector de PDF de ARCA con textos de ejemplo (datos ficticios, misma estructura que los reales).
 import assert from 'node:assert/strict'
-import { interpretarPdf, planDe, lineasDeItems } from '../src/importar/pdf'
+import { interpretarPdf, planDe, lineasDeItems, interpretarCredencial, esCredencial } from '../src/importar/pdf'
 
 let n = 0
 function prueba(nombre: string, f: () => void) { f(); n++; console.log('  ok', nombre) }
@@ -88,6 +88,22 @@ prueba('detalle del VEP: intereses, cuota, banco, desglose y vencimiento; acuse 
     assert.deepEqual([dj.doc.nombre, dj.doc.version, dj.doc.impuesto, dj.doc.hora, dj.doc.registros, dj.doc.presentadaPor, dj.doc.codigoBarras], ['EMPLEADOR DJ MENSUAL-SUSS', 'v4700', '301 - EMPLEADOR-APORTES SEG. SOCIAL', '08:48:35', 135, '20325375486', '19313071720011600030104264'])
     assert.equal(planDe(dj.doc).presentacion?.periodo, '2026-04')
   }
+})
+
+prueba('Credencial de Pago del monotributo: CUIT, CUR y total', () => {
+  const l = ['F. 1520', 'Credencial de Pago', 'MONOTRIBUTO', 'UNIFICADO', 'C.U.I.T.: 27-20501679-7', 'CARMEN MABEL CARRIZO', 'Código Único de Revista',
+    '12020223994-1', 'Válido hasta: Modificación de Datos o Recategorización', 'Impuesto Integrado: Categoría A LOCACIONES DE SERVICIOS $ 5.585,77',
+    'Total a pagar: $ 75.222,15']
+  assert.equal(esCredencial(l), true)
+  const r = interpretarCredencial(l)
+  assert.ok(r.ok)
+  if (r.ok) assert.deepEqual([r.doc.cuit, r.doc.cur, r.doc.total, r.doc.nombre], ['27205016797', '120202239941', 75222.15, 'CARMEN MABEL CARRIZO'])
+  // con las dos columnas mezcladas en el mismo renglón
+  const mezcla = ['Credencial de Pago', 'C.U.I.T.: 27-20501679-7 Impuesto Integrado: Categoría A $ 5.585,77', 'Código Único de Revista Obra Social: $ 25.694,55', '12020223994-1 Reg.Simplificado Iibb Sta Cruz $ 25.694,97', 'Total a pagar: $ 75.222,15']
+  const r2 = interpretarCredencial(mezcla)
+  assert.ok(r2.ok && r2.doc.cur === '120202239941')
+  assert.equal(interpretarCredencial(['Credencial de Pago', 'C.U.I.T.: 27-20501679-7']).ok, false)
+  assert.equal(esCredencial(VEP_SICOSS), false)
 })
 
 console.log(`\n${n} grupos de pruebas OK`)

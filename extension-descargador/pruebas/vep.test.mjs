@@ -22,6 +22,13 @@ prueba('plan inválido: formato, importe, cuota, CUIT, vacío', () => {
   assert.equal(validarPlan({ formato: 'syscar-vep', version: 1, items: [{ ...base, tipo: 'raro' }] }).ok, false)
   assert.equal(validarPlan({ formato: 'syscar-vep', version: 1, items: [{ ...base, mes: 13 }] }).ok, false)
 })
+prueba('plan con CUR (monotributo unificado)', () => {
+  const m = { ...base, tipo: 'monotributo', grupo: 'Monotributo Unificado', tipoPago: 'Monotributo Unificado - Pago Mensual - (Provincial / Munic)', cuota: null, mes: 12, importe: 75222.15 }
+  const ok = validarPlan({ formato: 'syscar-vep', version: 1, items: [{ ...m, cur: '12020223994-1' }] })
+  assert.equal(ok.ok, true); assert.equal(ok.items[0].cur, '120202239941')
+  assert.equal(validarPlan({ formato: 'syscar-vep', version: 1, items: [{ ...m, cur: '123' }] }).ok, false)
+  assert.equal(validarPlan({ formato: 'syscar-vep', version: 1, items: [m] }).items[0].cur, null)
+})
 prueba('campos de «Datos del pago» según la etiqueta', () => {
   const x = { anio: 2026, mes: 11, cuota: 6 }
   assert.deepEqual(campoParaEtiqueta('ESTABLECIMIENTO', x), { clase: 'lista', valor: '0' })

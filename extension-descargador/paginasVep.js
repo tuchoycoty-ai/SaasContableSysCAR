@@ -123,6 +123,16 @@ export async function pasoVep(paso, a) {
     const grupos = [...form.querySelectorAll('.e-form-group')]
     const vistos = []
     let importeCargado = false
+    let curCargado = false
+    const poner = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+    const escribir = async (campo, valor) => {
+      campo.focus()
+      poner.call(campo, valor)
+      for (const t of ['input', 'change']) campo.dispatchEvent(new Event(t, { bubbles: true }))
+      campo.dispatchEvent(new Event('blur', { bubbles: true }))
+      await dormir(300)
+      return campo.value.replace(/\s/g, '') === valor
+    }
     for (const g of grupos) {
       const etiqueta = limpio(g.querySelector('label.form-label')?.textContent)
       const lista = g.querySelector('input.multiselect-search')
@@ -133,7 +143,14 @@ export async function pasoVep(paso, a) {
         const r = await elegirEnLista(lista.id, f.valor)
         if (!r.ok) return r
         vistos.push(`${etiqueta}=${f.valor}`)
+      } else if (texto && /^cur$/.test(norm(etiqueta))) {
+        // Monotributo Unificado: el VEP se genera con el Código Único de Revista (solo dígitos, sin guion); ARCA calcula el importe.
+        if (!a.cur) return { ok: false, motivo: 'ARCA pide el CUR y este cliente no lo tiene cargado en SysCAR.' }
+        if (!(await escribir(texto, a.cur))) return { ok: false, motivo: `El CUR quedó «${texto.value}» en vez de «${a.cur}».` }
+        curCargado = true
+        vistos.push(`${etiqueta}=${a.cur}`)
       } else if (texto) {
+        if (!a.importe) return { ok: false, motivo: `ARCA pide un dato que no sé completar: «${etiqueta}». Cargalo a mano o avisame.` }
         if (importeCargado) return { ok: false, motivo: `ARCA pide más de un importe («${etiqueta}»). No lo cargo para no equivocarme.` }
         const poner = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
         texto.focus()
@@ -146,7 +163,8 @@ export async function pasoVep(paso, a) {
         vistos.push(`${etiqueta}=${a.importe}`)
       }
     }
-    if (!importeCargado) return { ok: false, motivo: 'No encontré el campo del importe.' }
+    if (a.cur && !curCargado) return { ok: false, motivo: 'No encontré el campo del CUR.' }
+    if (a.importe && !importeCargado) return { ok: false, motivo: 'No encontré el campo del importe.' }
     const sig = boton('Siguiente')
     if (!sig) return { ok: false, motivo: 'No encuentro el botón «Siguiente».' }
     clic(sig)
@@ -163,6 +181,7 @@ export async function pasoVep(paso, a) {
     const cuitMostrado = (limpio(rev.textContent).match(/CUIT\s*(\d{11})/) || [])[1] || ''
     if (!total.includes(a.importeVisible)) return { ok: false, motivo: `El total que muestra ARCA («${total}») no coincide con $ ${a.importeVisible}. No lo agrego.` }
     if (cuitMostrado && cuitMostrado !== a.cuit) return { ok: false, motivo: `ARCA muestra el CUIT ${cuitMostrado} y esperaba ${a.cuit}. No lo agrego.` }
+    if (a.cur && !limpio(rev.textContent).replace(/\D+/g, ' ').split(' ').includes(a.cur)) return { ok: false, motivo: `ARCA no muestra el CUR ${a.cur} en la revisión. No lo agrego.` }
     const sig = document.getElementById('botonSiguiente')
     if (!sig) return { ok: false, motivo: 'No encuentro el botón «Siguiente» de la revisión.' }
     clic(sig)

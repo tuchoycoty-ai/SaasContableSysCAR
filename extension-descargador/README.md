@@ -45,6 +45,7 @@ Si querés cargar al administrador como cliente en SysCAR, creá un cliente con 
 2. En ARCA abrí **Presentación de DDJJ y Pagos** y dejá esa pestaña al frente.
 3. Extensión → solapa **VEP** → elegí el plan → destildá lo que no quieras → **Cargar en «VEPs a enviar»**.
 4. Por cada VEP: elige CUIT, organismo ARCA, grupo y tipo de pago; completa establecimiento 0, año, anticipo/cuota o mes, e importe; verifica en la revisión que el total y el CUIT coincidan; lo agrega y comprueba que aparezca la fila. Si algo no coincide, se detiene y lo informa. No adivina datos que no conoce.
+   - **Monotributo con CUR** (versión 0.3.0): si el VEP es «Monotributo Unificado - Pago Mensual - (Provincial / Munic)», elige mes y año, escribe el CUR del cliente (sin guion) y verifica en la revisión que el total, el CUIT y el CUR coincidan. El importe lo calcula ARCA a partir del CUR; SysCAR lo usa solo para comparar.
 5. Al terminar, una persona toca **Seleccioná medio de pago** en ARCA. Desde ahí ARCA emite el VEP.
 - Al actualizar desde 0.1.x, Chrome pide aceptar el permiso nuevo para `seti.afip.gob.ar`.
 - Pruebas: `node pruebas/vep.test.mjs` y `node pruebas/paginasVep.test.mjs` (esta última con listas desplegables simuladas).

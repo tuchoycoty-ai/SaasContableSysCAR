@@ -40,9 +40,11 @@ export function validarPlan(plan) {
     const cuota = x.cuota == null ? null : Number(x.cuota)
     if (cuota != null && !(Number.isInteger(cuota) && cuota >= 1 && cuota <= 99)) return { ok: false, error: `${donde}: la cuota no es válida.` }
     if (x.tipo === 'ganancias_anticipo' && cuota == null) return { ok: false, error: `${donde}: el anticipo necesita número de cuota.` }
+    const cur = x.cur == null ? null : String(x.cur).replace(/\D/g, '')
+    if (cur !== null && !/^\d{11,12}$/.test(cur)) return { ok: false, error: `${donde}: el CUR tiene que tener 11 o 12 dígitos.` }
     items.push({
       id: String(x.id ?? i), cuit, cliente: String(x.cliente ?? cuit).slice(0, 120), tipo: x.tipo,
-      grupo: String(x.grupo).slice(0, 80), tipoPago: String(x.tipoPago).slice(0, 200), anio, mes, cuota, importe, vence: x.vence ?? null,
+      grupo: String(x.grupo).slice(0, 80), tipoPago: String(x.tipoPago).slice(0, 200), anio, mes, cuota, importe, vence: x.vence ?? null, cur,
     })
   }
   return { ok: true, items }

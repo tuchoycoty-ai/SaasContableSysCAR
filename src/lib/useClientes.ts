@@ -10,7 +10,7 @@ export function useClientes(estudioId: string) {
     let cancelado = false
     supabase
       .from('clients')
-      .select('id, cuit, razon_social')
+      .select('id, cuit, razon_social, cur')
       .eq('tenant_id', estudioId)
       .eq('activo', true)
       .order('razon_social')

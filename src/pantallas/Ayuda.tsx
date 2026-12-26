@@ -298,6 +298,12 @@ const SECCIONES: Seccion[] = [
     notas: ['«Sin verificar» es una etiqueta informativa, no un botón. Significa que el dato se cargó de una fuente externa y falta contrastarlo con ARCA.', 'Los avisos de vencimientos y la recategorización usan estos datos: confirmalos antes de confiar en ellos.'],
   },
   {
+    id: 'monotributo_cur', titulo: 'Monotributo: CUR y VEP mensual', quien: 'Administrador y quien gestione obligaciones',
+    resumen: 'El Código Único de Revista (CUR) permite generar el VEP mensual del monotributo; se renueva en cada recategorización (enero y julio).',
+    pasos: ['En Clientes → Abrir el cliente, subí el PDF de la «Credencial de Pago» (F.1520). El sistema lee el CUR y el total mensual.', 'Tocá «Guardar CUR y programar VEP del semestre»: quedan los VEP mensuales en Agenda VEP hasta junio o diciembre.', 'En Agenda VEP descargá el plan y cargalo en la extensión (solapa VEP). La extensión arma cada VEP hasta «VEPs a enviar» y se detiene ahí.', 'En ARCA tocás «Seleccioná medio de pago»: eso lo hacés vos.', 'En enero y julio, después de recategorizar, subí la credencial nueva: se reemplaza el CUR y se programa el semestre siguiente.'],
+    notas: ['Si el total que muestra ARCA no coincide con el de la credencial, la extensión se detiene y no agrega el VEP.', 'El CUR también se puede cargar a mano en la ficha o en la importación masiva de clientes (columna «CUR»).'],
+  },
+  {
     id: 'holding', titulo: 'Holding (superadministrador)', quien: 'Solo el holding',
     resumen: 'Alta y administración de estudios.',
     pasos: ['En «Crear estudio» escribí el nombre y el CUIT (opcional) y tocá «Crear estudio». Se crean los roles Administrador, Contador y Asistente.', 'Invitá al primer administrador desde Usuarios.', 'Un estudio se puede suspender y reactivar: mientras está suspendido, nadie de ese estudio puede ingresar ni se ejecutan sus tareas.'],

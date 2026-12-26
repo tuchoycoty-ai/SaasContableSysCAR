@@ -4,7 +4,7 @@ import type { Estudio } from '../lib/types'
 import { useClientes } from '../lib/useClientes'
 import { fechaCorta, formatoCuit, hoyLocal, mensajeDb, pesos } from '../lib/utiles'
 import {
-  ESTADO_VEP, GRUPO_ARCA, TIPOS_PAGO_CONOCIDOS, TIPO_VEP, USA_CUOTA, USA_MES, armarPlan, periodoTexto, urgenciaDe,
+  ESTADO_VEP, GRUPO_ARCA, TIPOS_PAGO_CONOCIDOS, TIPO_VEP, USA_CUOTA, USA_MES, armarPlan, grupoParaTipoPago, periodoTexto, sinCur, urgenciaDe,
   type EstadoVep, type TipoVep, type Urgencia, type VepProgramado,
 } from '../lib/vepAgenda'
 
@@ -67,7 +67,8 @@ export default function AgendaVep({ estudio, permisos }: { estudio: Estudio; per
   }
 
   function cambiarTipo(t: TipoVep) {
-    setTipo(t); setGrupo(GRUPO_ARCA[t]); setTipoPago(TIPOS_PAGO_CONOCIDOS[t][0] ?? '')
+    const tp = TIPOS_PAGO_CONOCIDOS[t][0] ?? ''
+    setTipo(t); setGrupo(grupoParaTipoPago(t, tp)); setTipoPago(tp)
   }
 
   async function programar(e: FormEvent) {
@@ -124,7 +125,9 @@ export default function AgendaVep({ estudio, permisos }: { estudio: Estudio; per
   }
 
   function descargarPlan() {
-    const conDatos = filas.map((v) => { const c = porCliente.get(v.client_id); return { ...v, cuit: c?.cuit ?? '', cliente: c?.razon_social ?? '' } }).filter((v) => v.cuit)
+    const conDatos = filas.map((v) => { const c = porCliente.get(v.client_id); return { ...v, cuit: c?.cuit ?? '', cliente: c?.razon_social ?? '', cur: c?.cur ?? null } }).filter((v) => v.cuit)
+    const faltaCur = sinCur(conDatos)
+    if (faltaCur.length) { setError(`Falta el CUR (Código Único de Revista) de: ${faltaCur.join(', ')}. Cargalo en la ficha del cliente (Clientes → Abrir) y volvé a descargar el plan.`); return }
     const plan = armarPlan(conDatos)
     if (!plan.items.length) { setError('No hay VEP «listos para cargar». Cargá los importes primero.'); return }
     const blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' })
@@ -169,7 +172,7 @@ export default function AgendaVep({ estudio, permisos }: { estudio: Estudio; per
           </div>
           <div className="fila tres">
             <label>Tipo de pago en ARCA (texto exacto)
-              <input list="tipos-pago" value={tipoPago} onChange={(e) => setTipoPago(e.target.value)} />
+              <input list="tipos-pago" value={tipoPago} onChange={(e) => { setTipoPago(e.target.value); setGrupo(grupoParaTipoPago(tipo, e.target.value)) }} />
               <datalist id="tipos-pago">{TIPOS_PAGO_CONOCIDOS[tipo].map((t) => <option key={t} value={t} />)}</datalist>
             </label>
             <label>Año

@@ -15,6 +15,11 @@ const TIPO = `${lista('selectCuit', 'CUIT', [['27251389247', '27251389247 - OROZ
 <button onclick="document.body.insertAdjacentHTML('beforeend','<div id=ingresofields></div>')">Siguiente</button>`
 const GRILLA = (fila) => `<div id="iniciados"><div class="ag-center-cols-container">${fila ? `<div class="ag-row"><div col-id="contribuyenteCUIT">27-25138924-7</div><div col-id="pagoDesc">Ganancias Personas Fisicas - Anticipo</div><div col-id="importe">$&nbsp;125.000,00</div></div>` : ''}</div></div><button id="iniciarVep"></button>`
 
+// Monotributo Unificado: período (mes/año) y CUR; sin campo de importe.
+const FORM_CUR = `<div id="ingresofields">${lista('inp0', 'PERIODO FISCAL Mes', [[11, '11'], [12, '12']])}${lista('inp1', 'PERIODO FISCAL Año', [[2025, '2025'], [2026, '2026']])}
+<div class="e-form-group"><label class="form-label">CUR</label><input class="e-input" id="cur" type="text"></div>
+<button onclick="document.body.insertAdjacentHTML('beforeend','<div id=GeneracionVep><ul><li class=bg-primary>IMPORTE TOTAL $ 75.222,15</li></ul>CUIT 27205016797 CUR 120202239941</div><button id=botonSiguiente></button>')">Siguiente</button></div>`
+
 const b = await chromium.launch()
 const pg = await b.newPage()
 const run = async (html, paso, a = {}) => { await pg.setContent(html); return pg.evaluate(`(${pasoVep.toString()})(${JSON.stringify(paso)}, ${JSON.stringify(a)})`) }
@@ -53,6 +58,27 @@ await prueba('filas de «VEPs a enviar»', async () => {
 })
 await prueba('verFila encuentra el VEP agregado', async () => {
   assert.equal((await run(GRILLA(true), 'verFila', { cuit: '27251389247', importeVisible: '125.000,00' })).ok, true)
+})
+await prueba('Monotributo Unificado: etiquetas, mes/año y CUR sin guion, sin importe', async () => {
+  assert.deepEqual((await run(FORM_CUR, 'etiquetas')).listas, ['PERIODO FISCAL Mes', 'PERIODO FISCAL Año'])
+  const campos = [{ etiqueta: 'PERIODO FISCAL Mes', valor: '12' }, { etiqueta: 'PERIODO FISCAL Año', valor: '2026' }]
+  const r = await run(FORM_CUR, 'datosPago', { campos, importe: null, cur: '120202239941' })
+  assert.equal(r.ok, true, r.motivo)
+  assert.deepEqual(r.vistos, ['PERIODO FISCAL Mes=12', 'PERIODO FISCAL Año=2026', 'CUR=120202239941'])
+  assert.equal(await pg.inputValue('#cur'), '120202239941')
+})
+await prueba('Monotributo Unificado: sin CUR cargado en SysCAR se detiene', async () => {
+  const campos = [{ etiqueta: 'PERIODO FISCAL Mes', valor: '12' }, { etiqueta: 'PERIODO FISCAL Año', valor: '2026' }]
+  const r = await run(FORM_CUR, 'datosPago', { campos, importe: null, cur: null })
+  assert.equal(r.ok, false); assert.match(r.motivo, /CUR/)
+})
+await prueba('revisión con CUR: total, CUIT y CUR tienen que coincidir', async () => {
+  const REV = '<div id="GeneracionVep"><ul><li class="bg-primary">IMPORTE TOTAL $ 75.222,15</li></ul>CUIT 27205016797 CUR 120202239941</div><button id="botonSiguiente"></button>'
+  assert.equal((await run(REV, 'revisar', { importeVisible: '75.222,15', cuit: '27205016797', cur: '120202239941' })).ok, true)
+  let r = await run(REV, 'revisar', { importeVisible: '75.222,15', cuit: '27205016797', cur: '120202239999' })
+  assert.equal(r.ok, false); assert.match(r.motivo, /CUR/)
+  r = await run(REV, 'revisar', { importeVisible: '80.000,00', cuit: '27205016797', cur: '120202239941' })
+  assert.equal(r.ok, false); assert.match(r.motivo, /no coincide/)
 })
 await b.close()
 console.log(`${n} grupos OK`)

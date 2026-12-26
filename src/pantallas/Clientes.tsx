@@ -77,7 +77,7 @@ export default function Clientes({ estudio, permisos }: Props) {
     const [c, a] = await Promise.all([
       supabase
         .from('clients')
-        .select('id, tenant_id, cuit, razon_social, regimen, categoria_monotributo, activo, notas, domicilio, localidad, provincia, codigo_postal, actividad_codigo, actividad_principal')
+        .select('id, tenant_id, cuit, razon_social, regimen, categoria_monotributo, activo, notas, domicilio, localidad, provincia, codigo_postal, actividad_codigo, actividad_principal, cur')
         .eq('tenant_id', estudio.id)
         .order('razon_social'),
       supabase

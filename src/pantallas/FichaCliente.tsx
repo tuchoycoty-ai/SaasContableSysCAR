@@ -11,7 +11,10 @@ import {
   type Regimen,
   type Rol,
 } from '../lib/types'
-import { ESTADO_LABEL, estadoEfectivo, fechaCorta, formatoCuit, mensajeDb } from '../lib/utiles'
+import { ESTADO_LABEL, estadoEfectivo, fechaCorta, formatoCuit, hoyLocal, mensajeDb, pesos } from '../lib/utiles'
+import { leerCredencialPdf } from '../importar/preparar'
+import type { Credencial } from '../importar/pdf'
+import { GRUPO_UNIFICADO, TIPO_PAGO_UNIFICADO, mesesDelSemestre } from '../lib/vepAgenda'
 
 type Props = {
   cliente: Cliente
@@ -35,6 +38,9 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
   const [cp, setCp] = useState(cliente.codigo_postal ?? '')
   const [actCod, setActCod] = useState(cliente.actividad_codigo ?? '')
   const [actividad, setActividad] = useState(cliente.actividad_principal ?? '')
+  const [cur, setCur] = useState(cliente.cur ?? '')
+  const [cred, setCred] = useState<Credencial | null>(null)
+  const [leyendoCred, setLeyendoCred] = useState(false)
   const [mensaje, setMensaje] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -47,6 +53,7 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
     e.preventDefault()
     setError(null)
     setMensaje(null)
+    if (cur.trim() !== '' && !/^\d{11,12}$/.test(cur.replace(/\D/g, ''))) return setError('El CUR tiene que tener 11 o 12 dígitos.')
     const { data, error } = await supabase
       .from('clients')
       .update({
@@ -61,12 +68,54 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
         codigo_postal: cp.trim() || null,
         actividad_codigo: actCod.replace(/\D/g, '') || null,
         actividad_principal: actividad.trim() || null,
+        cur: cur.replace(/\D/g, '') || null,
       })
       .eq('id', cliente.id)
       .select('id')
     if (error) return setError(mensajeDb(error, 'No se pudieron guardar los cambios.'))
     if (!data || data.length === 0) return setError('No tenés permiso para modificar este cliente.')
     setMensaje('Cambios guardados.')
+    onCambio()
+  }
+
+  async function leerCredencial(archivo: File | undefined) {
+    setError(null)
+    setMensaje(null)
+    setCred(null)
+    if (!archivo) return
+    setLeyendoCred(true)
+    try {
+      const c = await leerCredencialPdf(archivo)
+      if (c.cuit !== cliente.cuit) throw new Error(`La credencial es del CUIT ${formatoCuit(c.cuit)}, no de ${formatoCuit(cliente.cuit)}.`)
+      setCred(c)
+      setCur(c.cur)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo leer la credencial.')
+    }
+    setLeyendoCred(false)
+  }
+
+  // Guarda el CUR y deja programados los VEP mensuales hasta el fin del semestre (el CUR se renueva en enero y julio).
+  async function programarMonotributo() {
+    if (!cred) return
+    setError(null)
+    setMensaje(null)
+    const { data: u } = await supabase.auth.getUser()
+    const r1 = await supabase.from('clients').update({ cur: cred.cur }).eq('id', cliente.id).select('id')
+    if (r1.error || !r1.data || r1.data.length === 0) return setError(mensajeDb(r1.error, 'No se pudo guardar el CUR.'))
+    const [a, m] = hoyLocal().split('-').map(Number)
+    const meses = mesesDelSemestre(a, m)
+    const { error } = await supabase.from('veps_programados').insert(
+      meses.map((x) => ({
+        tenant_id: estudio.id, client_id: cliente.id, tipo: 'monotributo', grupo: GRUPO_UNIFICADO, tipo_pago: TIPO_PAGO_UNIFICADO,
+        anio: x.anio, mes: x.mes, importe: cred.total, estado: 'listo', creado_por: u.user?.id,
+      })),
+    )
+    if (error) {
+      return setError(error.code === '23505' ? 'El CUR quedó guardado, pero alguno de esos VEP ya estaba programado. Revisá la Agenda VEP.' : mensajeDb(error, 'El CUR quedó guardado, pero no se pudieron programar los VEP (¿tenés el permiso «obligaciones.gestionar»?).'))
+    }
+    setMensaje(`CUR guardado y ${meses.length} VEP de monotributo programados por ${pesos(cred.total)} (hasta fin de semestre). Están en Agenda VEP.`)
+    setCred(null)
     onCambio()
   }
 
@@ -177,12 +226,33 @@ export default function FichaCliente({ cliente, auts, estudio, esAdmin, puedeEdi
           Actividad principal
           <input value={actividad} onChange={(e) => setActividad(e.target.value)} disabled={!puedeEditar} maxLength={200} />
         </label>
+        <label>
+          CUR (Código Único de Revista)
+          <input value={cur} onChange={(e) => setCur(e.target.value)} disabled={!puedeEditar} inputMode="numeric" maxLength={14} placeholder="12020223994-1" />
+        </label>
         <label className="ancho-total">
           Notas
           <textarea value={notas} onChange={(e) => setNotas(e.target.value)} disabled={!puedeEditar} rows={2} maxLength={1000} />
         </label>
         {puedeEditar ? <button>Guardar cambios</button> : <p className="suave">Tu rol no permite modificar clientes.</p>}
       </form>
+
+      {puedeEditar && (
+        <div className="aviso">
+          <strong>Monotributo: credencial de pago (F.1520)</strong>
+          <p className="suave">
+            Subí el PDF de la credencial: el sistema lee el CUR y el total mensual. Después podés dejar programados los VEP mensuales hasta la próxima
+            recategorización (enero o julio), cuando hay que cargar la credencial nueva.
+          </p>
+          <input type="file" accept=".pdf" onChange={(e) => leerCredencial(e.target.files?.[0])} disabled={leyendoCred} />
+          {cred && (
+            <p>
+              Leí el CUR <b>{cred.cur}</b> y un total mensual de <b>{pesos(cred.total)}</b>.{' '}
+              <button type="button" onClick={programarMonotributo}>Guardar CUR y programar VEP del semestre</button>
+            </p>
+          )}
+        </div>
+      )}
 
       <h3>Autorizaciones</h3>
       <p className="suave">Constancia de que el cliente autorizó al estudio a operar en su nombre.</p>

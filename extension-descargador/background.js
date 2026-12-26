@@ -278,8 +278,8 @@ async function cargarUnVep(tabId, x) {
     if (!c) throw new Error(`ARCA pide un dato que no sé completar: «${etiqueta}». Cargalo a mano o avisame.`)
     campos.push({ etiqueta, valor: c.valor })
   }
-  await pasoEn(tabId, 'datosPago', { campos, importe: importeParaCampo(x.importe) })
-  await pasoEn(tabId, 'revisar', { importeVisible: visible, cuit: x.cuit })
+  await pasoEn(tabId, 'datosPago', { campos, importe: x.cur ? null : importeParaCampo(x.importe), cur: x.cur || null })
+  await pasoEn(tabId, 'revisar', { importeVisible: visible, cuit: x.cuit, cur: x.cur || null })
   await pasoEn(tabId, 'verFila', { importeVisible: visible, cuit: x.cuit })
   return { estado: 'ok', detalle: `Cargado en «VEPs a enviar»: $ ${visible}` }
 }

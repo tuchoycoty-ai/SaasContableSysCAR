@@ -4,7 +4,7 @@ import { normalizar, textoCelda } from './valores'
 export type Regimen = 'monotributo' | 'responsable_inscripto' | 'exento' | 'no_inscripto'
 
 export type CampoCliente = {
-  id: 'cuit' | 'razon_social' | 'regimen' | 'categoria' | 'domicilio' | 'localidad' | 'provincia' | 'cp' | 'actividad_codigo' | 'actividad' | 'notas'
+  id: 'cuit' | 'razon_social' | 'regimen' | 'categoria' | 'domicilio' | 'localidad' | 'provincia' | 'cp' | 'actividad_codigo' | 'actividad' | 'cur' | 'notas'
   etiqueta: string
   alias: string[] // ya normalizados (sin acentos, minúsculas, sin símbolos)
 }
@@ -20,6 +20,7 @@ export const CAMPOS_CLIENTE: CampoCliente[] = [
   { id: 'cp', etiqueta: 'Código postal', alias: ['cp', 'codigopostal', 'codpostal', 'cpostal', 'codigopostalcp'] },
   { id: 'actividad_codigo', etiqueta: 'Código de actividad', alias: ['codigodeactividad', 'codactividad', 'codigoactividad', 'actividadcodigo', 'codigoafip', 'codigoarca', 'codnaes', 'naes', 'clanae'] },
   { id: 'actividad', etiqueta: 'Actividad principal', alias: ['actividadprincipal', 'actividad', 'descripcionactividad', 'actividaddescripcion', 'descripciondeactividad'] },
+  { id: 'cur', etiqueta: 'CUR (Código Único de Revista)', alias: ['cur', 'codigounicoderevista', 'codunicoderevista'] },
   { id: 'notas', etiqueta: 'Notas', alias: ['notas', 'observaciones', 'comentarios'] },
 ]
 
@@ -35,6 +36,7 @@ export type ClienteImport = {
   codigo_postal: string | null
   actividad_codigo: string | null
   actividad_principal: string | null
+  cur: string | null
   notas: string | null
 }
 
@@ -172,6 +174,11 @@ export function validarClientes(filas: unknown[][], encabezado: number, mapa: Re
       rechazos.push({ fila: nroFila, motivo: 'El domicilio o la actividad superan los 200 caracteres.' })
       continue
     }
+    const cur = celda(f, 'cur').replace(/\D/g, '')
+    if (cur !== '' && !/^[0-9]{11,12}$/.test(cur)) {
+      rechazos.push({ fila: nroFila, motivo: `CUR inválido («${celda(f, 'cur')}»): tiene que tener 11 o 12 dígitos.` })
+      continue
+    }
     vistos.add(cuit)
     validos.push({
       fila: nroFila,
@@ -185,6 +192,7 @@ export function validarClientes(filas: unknown[][], encabezado: number, mapa: Re
       codigo_postal: cp === '' ? null : cp,
       actividad_codigo: cod === '' ? null : cod,
       actividad_principal: actividad,
+      cur: cur === '' ? null : cur,
       notas: o(celda(f, 'notas')),
     })
   }
@@ -200,7 +208,7 @@ export function cambiosParaExistente(c: ClienteImport): Record<string, string | 
   } else if (c.categoria_monotributo) {
     out.categoria_monotributo = c.categoria_monotributo
   }
-  for (const k of ['domicilio', 'localidad', 'provincia', 'codigo_postal', 'actividad_codigo', 'actividad_principal', 'notas'] as const) {
+  for (const k of ['domicilio', 'localidad', 'provincia', 'codigo_postal', 'actividad_codigo', 'actividad_principal', 'cur', 'notas'] as const) {
     if (c[k]) out[k] = c[k]
   }
   return out

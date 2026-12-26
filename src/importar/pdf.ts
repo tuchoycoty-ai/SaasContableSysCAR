@@ -269,3 +269,30 @@ export function planDe(doc: Vep | AcuseDj): Plan {
     avisos: [`Formulario ${doc.formulario} (${doc.nombre}) reconocido: se registra como presentada, pero no se asocia a ninguna obligación del cliente.`],
   }
 }
+
+// ---------- Credencial de Pago del monotributo (F.1520) ----------
+// Trae el CUIT, el Código Único de Revista (CUR) y el total mensual. Se busca sobre todo el texto porque
+// la credencial tiene dos columnas y al unir los renglones algunos datos quedan mezclados.
+export type Credencial = { cuit: string; cur: string; total: number; nombre: string | null; detalle: ItemVep[] }
+export type LecturaCredencial = { ok: true; doc: Credencial } | { ok: false; error: string }
+
+export function esCredencial(lineas: string[]): boolean {
+  const t = lineas.join('\n')
+  return /Credencial de Pago/i.test(t) && /C[oó]digo [UÚ]nico de Revista/i.test(t)
+}
+
+export function interpretarCredencial(lineas: string[]): LecturaCredencial {
+  const t = lineas.join('\n')
+  if (!esCredencial(lineas)) return { ok: false, error: 'No parece una Credencial de Pago del monotributo (F.1520).' }
+  const cuit = (t.match(/C\.?U\.?I\.?T\.?:?\s*(\d{2}-?\d{8}-?\d)/i)?.[1] ?? '').replace(/\D/g, '')
+  if (cuit.length !== 11 || !cuitValido(cuit)) return { ok: false, error: 'No pude leer un CUIT válido de la credencial.' }
+  const desdeCur = t.slice(t.search(/C[oó]digo [UÚ]nico de Revista/i))
+  const m = desdeCur.match(/(\d{10,11})\s*-\s*(\d)\b/) ?? desdeCur.match(/\b(\d{11,12})\b/)
+  const cur = m ? (m[2] ? m[1] + m[2] : m[1]) : ''
+  if (!/^\d{11,12}$/.test(cur)) return { ok: false, error: 'No pude leer el Código Único de Revista de la credencial.' }
+  const tot = t.match(/Total a pagar:?\s*\$?\s*(\d[\d.]*,\d{2})/i)
+  const total = tot ? dinero(tot[1]) : null
+  if (total === null || total <= 0) return { ok: false, error: 'No pude leer el total a pagar de la credencial.' }
+  const nombre = lineas.find((l) => /^[A-ZÁÉÍÓÚÑ ]{6,}$/.test(l.trim()) && !/CREDENCIAL|MONOTRIBUTO|UNIFICADO/.test(l))?.trim() ?? null
+  return { ok: true, doc: { cuit, cur, total: Math.round(total * 100) / 100, nombre, detalle: [] } }
+}

@@ -75,7 +75,7 @@ prueba('rechazos: cuit malo, repetido, sin razón, régimen raro, categoría mal
 })
 prueba('actualización: no pisa con vacíos', () => {
   const c = validarClientes(
-    [['CUIT', 'Razón social', 'Domicilio', 'CP'], ['30711111111', 'Ejemplo', '', '2000']], 0, { cuit: 0, razon_social: 1, domicilio: 2, cp: 3, regimen: -1, categoria: -1, localidad: -1, provincia: -1, actividad_codigo: -1, actividad: -1, notas: -1 },
+    [['CUIT', 'Razón social', 'Domicilio', 'CP'], ['30711111111', 'Ejemplo', '', '2000']], 0, { cuit: 0, razon_social: 1, domicilio: 2, cp: 3, cur: -1, regimen: -1, categoria: -1, localidad: -1, provincia: -1, actividad_codigo: -1, actividad: -1, notas: -1 },
   ).validos[0]
   const cambios = cambiosParaExistente(c)
   assert.deepEqual(cambios, { razon_social: 'Ejemplo', codigo_postal: '2000' })

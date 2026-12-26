@@ -33,6 +33,7 @@ export type Cliente = {
   codigo_postal: string | null
   actividad_codigo: string | null
   actividad_principal: string | null
+  cur: string | null
 }
 
 export type EstadoAutorizacion = 'pendiente' | 'vigente' | 'vencida' | 'revocada'
@@ -91,7 +92,7 @@ export type LoteImportacion = {
   motivo_anulacion: string | null
 }
 
-export type ClienteBasico = { id: string; cuit: string; razon_social: string }
+export type ClienteBasico = { id: string; cuit: string; razon_social: string; cur?: string | null }
 
 export type OperacionTarea = {
   codigo: string
